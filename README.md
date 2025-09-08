@@ -1,4 +1,4 @@
-# Load Balancer (Gemini) — Ansible Playbook
+# Load Balancer — Ansible Playbook
 
 This repository contains an **Ansible playbook** that provisions a **highly-available load balancer** for a Kubernetes control plane (or any TCP service) using **HAProxy** and **Keepalived**. The setup provides a **virtual IP (VIP)** managed via VRRP and forwards traffic (default: **TCP 6443**) to one or more backend API servers.
 
