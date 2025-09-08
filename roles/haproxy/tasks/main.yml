@@ -1,0 +1,31 @@
+---
+- name: Install HAProxy package
+  ansible.builtin.package:
+    name: haproxy
+    state: present
+  become: true
+
+- name: Allow HAProxy to bind to non-local IP addresses
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_nonlocal_bind
+    value: '1'
+    state: present
+    reload: true
+  become: true
+
+- name: Deploy HAProxy configuration file
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart haproxy
+  become: true
+
+- name: Ensure HAProxy service is started and enabled
+  ansible.builtin.service:
+    name: haproxy
+    state: started
+    enabled: true
+  become: true

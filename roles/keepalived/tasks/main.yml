@@ -1,0 +1,22 @@
+---
+# roles/keepalived/tasks/main.yml
+
+- name: Install Keepalived package (works on Debian, Ubuntu, Fedora)
+  ansible.builtin.package:
+    name: keepalived
+    state: present
+
+- name: Deploy Keepalived configuration file
+  ansible.builtin.template:
+    src: keepalived.conf.j2
+    dest: /etc/keepalived/keepalived.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart keepalived
+
+- name: Ensure Keepalived service is started and enabled
+  ansible.builtin.service:
+    name: keepalived
+    state: started
+    enabled: true

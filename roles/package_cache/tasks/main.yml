@@ -1,0 +1,17 @@
+---
+# Refresh package manager caches on supported distros
+
+- name: Refresh apt cache (Debian/Ubuntu)
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: "{{ 0 if package_cache_force_refresh else package_cache_valid_seconds }}"
+  when: ansible_pkg_mgr == 'apt'
+  become: true
+  check_mode: false
+
+- name: Refresh dnf cache (Fedora)
+  ansible.builtin.dnf:
+    update_cache: true
+  when: ansible_pkg_mgr == 'dnf'
+  become: true
+  check_mode: false

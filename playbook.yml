@@ -1,0 +1,9 @@
+---
+- name: Configure HA Master Load Balancer
+  hosts: loadbalancers
+  become: true
+  roles:
+    - role: disable_services
+    - role: package_cache
+    - role: haproxy
+    - role: keepalived

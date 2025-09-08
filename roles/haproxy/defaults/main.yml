@@ -1,0 +1,33 @@
+---
+# roles/haproxy/defaults/main.yml
+
+# A list of frontend/backend configurations for HAProxy.
+# This structure allows for defining multiple load-balanced services.
+haproxy_configs:
+  - frontend_name: kube-apiserver
+    frontend_bind: "*:44444"
+    # The 'interface' directive is optional
+    frontend_bind_interface: "ens18"
+    frontend_mode: "tcp"
+    frontend_maxconn: 150
+    frontend_options:
+      - "option tcplog"
+
+    backend_name: kube-apiserver
+    backend_mode: "tcp"
+    backend_balance: "leastconn"
+    backend_options:
+      - "option tcp-check"
+    backend_servers:
+      - name: kube-apiserver-0
+        ip: 192.168.222.40
+        port: 6443
+        params: "check check-ssl verify none"
+      - name: kube-apiserver-1
+        ip: 192.168.222.41
+        port: 6443
+        params: "check check-ssl verify none"
+      - name: kube-apiserver-2
+        ip: 192.168.222.42
+        port: 6443
+        params: "check check-ssl verify none"

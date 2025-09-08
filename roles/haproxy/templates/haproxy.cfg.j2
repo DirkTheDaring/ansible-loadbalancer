@@ -1,0 +1,56 @@
+# roles/haproxy/templates/haproxy.cfg.j2
+
+global
+    log       127.0.0.1 local2
+    chroot    /var/lib/haproxy
+    pidfile   /var/run/haproxy.pid
+    maxconn   4000
+    user      haproxy
+    group     haproxy
+    daemon
+
+defaults
+    log                     global
+    option                  redispatch
+    retries                 3
+    timeout queue           1m
+    timeout connect         10s
+    timeout client          1m
+    timeout server          1m
+    timeout check           10s
+    maxconn                 3000
+
+# Loop through and generate frontend/backend configs
+{% for config in haproxy_configs %}
+# ---------------------------------------------------------------------
+# Frontend: {{ config.frontend_name }}
+# ---------------------------------------------------------------------
+frontend {{ config.frontend_name }}
+    bind {{ config.frontend_bind }}{% if config.frontend_bind_interface is defined %} interface {{ config.frontend_bind_interface }}{% endif %}
+
+    mode {{ config.frontend_mode }}
+{% if config.frontend_maxconn is defined %}
+    maxconn {{ config.frontend_maxconn }}
+{% endif %}
+{% for option in config.frontend_options|default([]) %}
+    {{ option }}
+{% endfor %}
+{% if config.backend_name is defined %}
+    default_backend {{ config.backend_name }}
+{% endif %}
+
+{% if config.backend_name is defined %}
+# ---------------------------------------------------------------------
+# Backend: {{ config.backend_name }}
+# ---------------------------------------------------------------------
+backend {{ config.backend_name }}
+    mode {{ config.backend_mode }}
+    balance {{ config.backend_balance }}
+{% for option in config.backend_options|default([]) %}
+    {{ option }}
+{% endfor %}
+{% for server in config.backend_servers %}
+    server {{ server.name }} {{ server.ip }}:{{ server.port }} {{ server.params|default('check') }}
+{% endfor %}
+{% endif %}
+{% endfor %}

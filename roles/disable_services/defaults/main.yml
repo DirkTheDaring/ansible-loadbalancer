@@ -1,0 +1,9 @@
+---
+# List of services to disable on Ubuntu
+disable_services_list:
+  - apparmor.service
+  - postfix.service
+  - systemd-resolved.service
+  - cron.service
+  - networkd-dispatcher.service
+  - rsyslog.service

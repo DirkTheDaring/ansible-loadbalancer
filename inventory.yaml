@@ -1,0 +1,94 @@
+all:
+  children:
+    loadbalancers:
+      hosts:
+        192.168.195.10:
+          keepalived_state: MASTER
+          keepalived_priority: 101
+          keepalived_interface: eth0
+          keepalived_virtual_ip: 192.168.222.2/17
+          keepalived_virtual_router_id: 51
+
+        192.168.195.11:
+          keepalived_state: BACKUP
+          keepalived_priority: 100
+          keepalived_interface: eth0
+          keepalived_virtual_ip: 192.168.222.2/17
+          keepalived_virtual_router_id: 51
+
+        192.168.195.12:
+          keepalived_state: BACKUP
+          keepalived_priority: 99
+          keepalived_interface: eth0
+          keepalived_virtual_ip: 192.168.222.2/17
+          keepalived_virtual_router_id: 51
+
+  vars:
+    ansible_user: root
+    ansible_python_interpreter: /usr/bin/python3
+    haproxy_configs:
+      - frontend_name: stats
+        frontend_bind: "*:9000"
+        frontend_mode: http
+        frontend_options:
+          - "stats enable"
+          - "stats uri /stats"
+          - "stats refresh 10s"
+          - "stats admin if LOCALHOST"
+
+      - frontend_name: prod1-apiserver
+        frontend_bind: "*:44444"
+        # The 'interface' directive is optional
+        frontend_bind_interface: "ens18"
+        frontend_mode: "tcp"
+        frontend_maxconn: 150
+        frontend_options:
+          - "option tcplog"
+
+        backend_name: prod1-apiserver
+        backend_mode: "tcp"
+        backend_balance: "leastconn"
+        backend_options:
+          - "option tcp-check"
+        backend_servers:
+          - name: prod1-apiserver-0
+            ip: 192.168.222.40
+            port: 6443
+            params: "check check-ssl verify none"
+          - name: prod1-apiserver-1
+            ip: 192.168.222.41
+            port: 6443
+            params: "check check-ssl verify none"
+          - name: prod1-apiserver-2
+            ip: 192.168.222.42
+            port: 6443
+            params: "check check-ssl verify none"
+
+      - frontend_name: talos-prod1-apiserver
+        frontend_bind: "*:44445"
+        # The 'interface' directive is optional
+        frontend_bind_interface: "ens18"
+        frontend_mode: "tcp"
+        frontend_maxconn: 150
+        frontend_options:
+          - "option tcplog"
+
+        backend_name: talos-prod1-apiserver
+        backend_mode: "tcp"
+        backend_balance: "leastconn"
+        backend_options:
+          - "option tcp-check"
+
+        backend_servers:
+          - name: talos-prod1-apiserver-0
+            ip: 192.168.223.33
+            port: 6443
+            params: "check check-ssl verify none"
+          - name: talos-prod1-apiserver-1
+            ip: 192.168.223.34
+            port: 6443
+            params: "check check-ssl verify none"
+          - name: talos-prod1-apiserver-2
+            ip: 192.168.223.35
+            port: 6443
+            params: "check check-ssl verify none"

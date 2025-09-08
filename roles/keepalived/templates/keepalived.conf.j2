@@ -1,0 +1,34 @@
+# roles/keepalived/templates/keepalived.conf.j2
+
+global_defs {
+   router_id LVS_DEVEL
+}
+
+# Script to check if HAProxy is running
+vrrp_script chk_haproxy {
+   script "/usr/bin/pgrep haproxy"
+   interval 2
+   weight 2
+}
+
+# VRRP instance configuration
+vrrp_instance VI_1 {
+    state {{ keepalived_state }}
+    interface {{ keepalived_interface }}
+    virtual_router_id {{ keepalived_virtual_router_id }}
+    priority {{ keepalived_priority }}
+    advert_int 1
+
+    authentication {
+        auth_type PASS
+        auth_pass {{ keepalived_auth_pass }}
+    }
+
+    virtual_ipaddress {
+        {{ keepalived_virtual_ip }}
+    }
+
+    track_script {
+        chk_haproxy
+    }
+}
